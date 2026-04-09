@@ -1,0 +1,10 @@
+# VS Code Profile Override Map
+# Format: /absolute/path=ProfileName
+# ProfileName must match exactly: Elixir, Java, Rails, Python, Web, Scala
+# Use "Default" to explicitly open with no profile.
+# Run `vscode-map <dir> <profile>` to add entries from the terminal.
+#
+# Auto-detection handles the majority of repos via indicator files.
+# Only add repos here that need an explicit override.
+
+/Users/you/Repos/my-repo=Elixir

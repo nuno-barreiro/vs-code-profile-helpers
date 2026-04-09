@@ -1,0 +1,6 @@
+# VS Code Profile Helpers — Runtime Configuration
+# Copy this file to vscode-profiles.rc and adjust to your setup.
+# This file is sourced automatically by vscode-profiles.zsh.
+
+# Root directory where your repos live.
+VSCODE_REPOS_DIR="$HOME/Repos"
