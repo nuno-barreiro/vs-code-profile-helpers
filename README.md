@@ -4,6 +4,12 @@ Stop toggling VS Code extensions manually. This repo keeps stack-based profiles 
 
 Works with your repos directory (default `~/Repos`) and profiles for Elixir, Java, Rails, Python, Web, Scala, and DotNet.
 
+## Requirements
+
+- **macOS** — the setup script uses `osascript` to detect running VS Code instances; the runtime helpers are macOS-tested only
+- **zsh** — both scripts use zsh-only features (`typeset -A` associative arrays, `${${(%):-%x}:A:h}` path resolution, variable brace expansion). They are not compatible with bash or other shells
+- **VS Code** with the `code` CLI available in `$PATH`
+
 ## What You Get
 
 - Cleaner VS Code startup per repo

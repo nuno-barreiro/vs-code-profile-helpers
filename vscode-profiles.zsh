@@ -1,5 +1,12 @@
 # =============================================================================
 # VS Code Profile Helpers
+#
+# Requirements:
+#   - zsh (uses typeset -A, ${${(%):-%x}:A:h}, and other zsh-only constructs;
+#     not bash-compatible)
+#   - macOS tested; other platforms are untested
+#   - VS Code with the `code` CLI available in $PATH
+#
 # Add to ~/.zshrc:
 #   source "$HOME/Repos/vs-code-profile-helpers/vscode-profiles.zsh"
 #

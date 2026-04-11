@@ -3,6 +3,11 @@
 # VS Code Profile Setup Script
 # Creates stack-specific profiles and installs extensions into each.
 #
+# Requirements:
+#   - zsh (uses typeset -A and other zsh-only constructs; not bash-compatible)
+#   - macOS (uses osascript to detect running VS Code instances)
+#   - VS Code with the `code` CLI available in $PATH
+#
 # Usage:
 #   chmod +x ~/setup-vscode-profiles.zsh
 #   ./setup-vscode-profiles.zsh              # Set up all profiles
