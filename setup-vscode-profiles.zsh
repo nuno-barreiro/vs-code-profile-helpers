@@ -12,6 +12,18 @@
 set -e
 
 # -----------------------------------------------------------------------------
+# Guard: VS Code must not be running (it caches storage.json in memory and
+# would overwrite our profile entries on exit)
+# -----------------------------------------------------------------------------
+vscode_count=$(osascript -e 'tell application "System Events" to count (every process whose bundle identifier is "com.microsoft.VSCode")' 2>/dev/null || echo 0)
+if [[ "$vscode_count" -gt 0 ]]; then
+  echo "✗ VS Code is currently running."
+  echo "  Please quit VS Code completely before running this script,"
+  echo "  otherwise newly created profiles will be lost when VS Code exits."
+  exit 1
+fi
+
+# -----------------------------------------------------------------------------
 # Shared extensions — installed into EVERY profile
 # -----------------------------------------------------------------------------
 shared_extensions=(
