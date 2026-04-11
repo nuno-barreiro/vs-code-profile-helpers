@@ -124,6 +124,41 @@ profile_extensions[Web]="web_extensions"
 profile_extensions[Scala]="scala_extensions"
 profile_extensions[DotNet]="dotnet_extensions"
 
+# -----------------------------------------------------------------------------
+# Helper: ensure a VS Code profile exists, creating it if needed
+# -----------------------------------------------------------------------------
+create_profile_if_missing() {
+  local profile="$1"
+  if code --profile "$profile" --list-extensions &>/dev/null; then
+    return 0
+  fi
+
+  echo "  Creating profile '$profile'..."
+  _VSCODE_PROFILE_NAME="$profile" python3 - <<'PYEOF'
+import json, os, uuid, sys
+from pathlib import Path
+
+profile_name = os.environ.get('_VSCODE_PROFILE_NAME')
+storage_path = Path.home() / 'Library/Application Support/Code/User/globalStorage/storage.json'
+
+with open(storage_path) as f:
+    storage = json.load(f)
+
+profiles = storage.get('userDataProfiles', [])
+if any(p.get('name') == profile_name for p in profiles):
+    sys.exit(0)
+
+location = uuid.uuid4().hex[:8]
+profiles.append({'location': location, 'name': profile_name})
+storage['userDataProfiles'] = profiles
+
+profile_dir = Path.home() / f'Library/Application Support/Code/User/profiles/{location}'
+profile_dir.mkdir(parents=True, exist_ok=True)
+
+with open(storage_path, 'w') as f:
+    json.dump(storage, f, indent=2)
+PYEOF
+}
 
 # -----------------------------------------------------------------------------
 # Helper: install a list of extensions into a named profile
@@ -160,6 +195,8 @@ setup_profile() {
   echo "============================================"
   echo "  Setting up profile: $profile"
   echo "============================================"
+
+  create_profile_if_missing "$profile"
 
   echo ""
   echo "[1/2] Installing shared extensions..."
