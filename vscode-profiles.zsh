@@ -77,14 +77,38 @@ copen() {
     return 1
   fi
 
+  # Resolve to absolute path — needed for correct profileAssociations key in storage.json
+  dir=$(realpath "$dir" 2>/dev/null || echo "$dir")
+
   local profile
   profile=$(_vscode_detect_profile "$dir")
 
-  if [[ -n "$profile" ]]; then
+  if [[ -n "$profile" ]] && [[ "$profile" != "Default" ]]; then
     echo "→ $dir  [profile: $profile]"
     code --profile "$profile" "$dir"
   else
     echo "→ $dir  [default profile]"
+    # Reset any stored workspace association so VS Code opens with the default profile.
+    # We do this by writing __default__profile__ directly to profileAssociations in
+    # storage.json — there is no CLI flag to force-open with the default profile.
+    _VSCODE_DIR="$dir" python3 - <<'PYEOF'
+import json, os
+from pathlib import Path
+
+dir_path = os.environ.get('_VSCODE_DIR', '').rstrip('/')
+workspace_key = f'file://{dir_path}'
+storage_path = Path.home() / 'Library/Application Support/Code/User/globalStorage/storage.json'
+
+with open(storage_path) as f:
+    storage = json.load(f)
+
+workspaces = storage.setdefault('profileAssociations', {}).setdefault('workspaces', {})
+workspaces[workspace_key] = '__default__profile__'
+
+with open(storage_path, 'w') as f:
+    json.dump(storage, f, indent=2)
+PYEOF
+    sleep 0.3  # give VS Code's file watcher time to pick up the storage.json change
     code "$dir"
   fi
 }
