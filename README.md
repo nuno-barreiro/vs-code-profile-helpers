@@ -2,7 +2,7 @@
 
 Stop toggling VS Code extensions manually. This repo keeps stack-based profiles at user level so the right extensions load automatically per repo — nothing committed into your projects.
 
-Works with your repos directory (default `~/Repos`) and profiles for Elixir, Java, Rails, Python, Web, and Scala.
+Works with your repos directory (default `~/Repos`) and profiles for Elixir, Java, Rails, Python, Web, Scala, and DotNet.
 
 ## What You Get
 
@@ -40,6 +40,10 @@ Or set up a single profile:
 ```
 
 The script installs a set of shared extensions into every profile, then the stack-specific ones on top.
+
+> **VS Code must be fully quit before running.** The script writes directly to VS Code's profile storage. If VS Code is open it will overwrite those changes on exit. The script will abort with an error if it detects a running instance.
+
+Re-running the script on an already set-up profile is safe and idempotent — existing profiles are not recreated, and extensions are updated to their latest versions.
 
 ## 2) Configure
 
@@ -151,5 +155,6 @@ copen some-repo
 ## Tips
 
 - Keep shared extensions truly shared. If something is stack-specific, move it out of shared.
-- Re-run `setup-vscode-profiles.zsh` after editing extension lists so profiles stay in sync.
+- Re-run `setup-vscode-profiles.zsh` any time you edit extension lists to sync all profiles. It updates extensions to the latest version and skips profiles that already exist.
+- VS Code must be fully quit before running `setup-vscode-profiles.zsh`.
 - Once your repo root conventions are stable, you rarely need to touch this again.
