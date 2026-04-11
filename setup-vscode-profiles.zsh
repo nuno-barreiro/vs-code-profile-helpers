@@ -117,10 +117,15 @@ scala_extensions=(
   scala-lang.scala
 )
 
+dotnet_extensions=(
+  ms-dotnettools.maui
+  ms-dotnettools.csdevkit
+)
+
 # -----------------------------------------------------------------------------
 # Profile map: name → extensions array
 # -----------------------------------------------------------------------------
-profiles=(Elixir Java Rails Python Web Scala)
+profiles=(Elixir Java Rails Python Web Scala DotNet)
 
 typeset -A profile_extensions
 profile_extensions[Elixir]="elixir_extensions"
@@ -129,6 +134,8 @@ profile_extensions[Rails]="rails_extensions"
 profile_extensions[Python]="python_extensions"
 profile_extensions[Web]="web_extensions"
 profile_extensions[Scala]="scala_extensions"
+profile_extensions[DotNet]="dotnet_extensions"
+
 
 # -----------------------------------------------------------------------------
 # Helper: install a list of extensions into a named profile
