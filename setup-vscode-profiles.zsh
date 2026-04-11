@@ -15,37 +15,29 @@ set -e
 # Shared extensions — installed into EVERY profile
 # -----------------------------------------------------------------------------
 shared_extensions=(
+  # VS Code UI Customization
+  vscode-icons-team.vscode-icons
+
   # AI & GitHub
-  anthropic.claude-code
   github.copilot-chat
   github.vscode-pull-request-github
   github.remotehub
   ms-vscode.remote-repositories
   ms-vscode.azure-repos
 
-  # Editor UX
-  vscodevim.vim
-  pkief.material-icon-theme
-  wayou.vscode-todo-highlight
-  elijah-potter.harper              # Grammar/spell checker
-  hediet.vscode-drawio
-
   # Formatting & config files
   esbenp.prettier-vscode
   tamasfe.even-better-toml
   redhat.vscode-yaml
+  redhat.vscode-xml
 
   # Markdown
   bierner.markdown-mermaid
   davidanson.vscode-markdownlint
-  willasm.obsidian-md-vsc
 
   # API & data
   humao.rest-client
-  42crunch.vscode-openapi
   mechatroner.rainbow-csv
-  mtxr.sqltools
-  mtxr.sqltools-driver-mysql
 
   # Infrastructure & containers
   hashicorp.terraform
@@ -53,11 +45,9 @@ shared_extensions=(
   ms-azuretools.vscode-docker
   ms-azuretools.vscode-containers
   ms-vscode-remote.remote-containers
-  amazonwebservices.aws-toolkit-vscode
-  circleci.circleci
 
-  # Build tools
-  ms-vscode.makefile-tools
+  # Tools
+  quicktype.quicktype
 )
 
 # -----------------------------------------------------------------------------
@@ -72,7 +62,6 @@ elixir_extensions=(
 
 java_extensions=(
   redhat.java
-  redhat.vscode-xml
   vscjava.vscode-java-pack
   vscjava.vscode-java-debug
   vscjava.vscode-java-dependency
@@ -83,7 +72,6 @@ java_extensions=(
   vscjava.vscode-spring-initializr
   vmware.vscode-spring-boot
   vmware.vscode-boot-dev-pack
-  cschlosser.doxdocgen
 )
 
 rails_extensions=(
