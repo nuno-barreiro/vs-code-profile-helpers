@@ -106,7 +106,7 @@ scala_extensions=(
 )
 
 dotnet_extensions=(
-  ms-dotnettools.maui
+  ms-dotnettools.dotnet-maui
   ms-dotnettools.csdevkit
 )
 
@@ -125,35 +125,46 @@ profile_extensions[Scala]="scala_extensions"
 profile_extensions[DotNet]="dotnet_extensions"
 
 # -----------------------------------------------------------------------------
-# Helper: ensure a VS Code profile exists, creating it if needed
+# Helper: create all needed profiles in storage.json upfront, before any
+# `code --install-extension` calls run. This avoids a race condition where
+# concurrent VS Code CLI processes overwrite storage.json and erase profiles
+# we added mid-run.
 # -----------------------------------------------------------------------------
-create_profile_if_missing() {
-  local profile="$1"
-  if code --profile "$profile" --list-extensions &>/dev/null; then
-    return 0
-  fi
+create_profiles_upfront() {
+  local profiles_to_create=("$@")
+  local missing=()
 
-  echo "  Creating profile '$profile'..."
-  _VSCODE_PROFILE_NAME="$profile" python3 - <<'PYEOF'
+  for profile in "${profiles_to_create[@]}"; do
+    if ! code --profile "$profile" --list-extensions &>/dev/null; then
+      missing+=("$profile")
+    fi
+  done
+
+  [[ ${#missing[@]} -eq 0 ]] && return 0
+
+  echo "Creating profiles: ${missing[*]}"
+  _VSCODE_PROFILES="${missing[*]}" python3 - <<'PYEOF'
 import json, os, uuid, sys
 from pathlib import Path
 
-profile_name = os.environ.get('_VSCODE_PROFILE_NAME')
+profile_names = os.environ.get('_VSCODE_PROFILES', '').split()
 storage_path = Path.home() / 'Library/Application Support/Code/User/globalStorage/storage.json'
 
 with open(storage_path) as f:
     storage = json.load(f)
 
+existing = {p.get('name') for p in storage.get('userDataProfiles', [])}
 profiles = storage.get('userDataProfiles', [])
-if any(p.get('name') == profile_name for p in profiles):
-    sys.exit(0)
 
-location = uuid.uuid4().hex[:8]
-profiles.append({'location': location, 'name': profile_name})
+for name in profile_names:
+    if name in existing:
+        continue
+    location = uuid.uuid4().hex[:8]
+    profiles.append({'location': location, 'name': name})
+    profile_dir = Path.home() / f'Library/Application Support/Code/User/profiles/{location}'
+    profile_dir.mkdir(parents=True, exist_ok=True)
+
 storage['userDataProfiles'] = profiles
-
-profile_dir = Path.home() / f'Library/Application Support/Code/User/profiles/{location}'
-profile_dir.mkdir(parents=True, exist_ok=True)
 
 with open(storage_path, 'w') as f:
     json.dump(storage, f, indent=2)
@@ -196,8 +207,6 @@ setup_profile() {
   echo "  Setting up profile: $profile"
   echo "============================================"
 
-  create_profile_if_missing "$profile"
-
   echo ""
   echo "[1/2] Installing shared extensions..."
   install_extensions "$profile" "${shared_extensions[@]}"
@@ -215,9 +224,11 @@ setup_profile() {
 # -----------------------------------------------------------------------------
 if [[ -n "$1" ]]; then
   # Single profile mode
+  create_profiles_upfront "$1"
   setup_profile "$1"
 else
   # All profiles
+  create_profiles_upfront "${profiles[@]}"
   echo "Setting up all VS Code profiles: ${profiles[*]}"
   for profile in "${profiles[@]}"; do
     setup_profile "$profile"
