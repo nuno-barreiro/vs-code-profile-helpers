@@ -145,6 +145,30 @@ Examples:
 
 Use `vscode-map` from the terminal to add entries without editing the file directly.
 
+## Known Limitations
+
+### Extension dependency bleed into the default profile
+
+When installing an extension with `code --profile "X" --install-extension`, VS Code downloads the extension files to `~/.vscode/extensions/` globally. For some extensions — particularly those that ship companion or dependency extensions (e.g. `ms-dotnettools.csdevkit` auto-installs `ms-dotnettools.csharp` and `ms-dotnettools.vscode-dotnet-runtime`) — VS Code may register those companions in the **default profile** rather than only in the target named profile.
+
+The result: after running `setup-vscode-profiles.zsh`, a handful of extensions may appear in your default profile even though you never explicitly installed them there. This is a VS Code CLI behaviour, not a bug in this repo.
+
+**How to clean up:**
+
+```zsh
+# List what leaked into the default profile
+code --list-extensions
+
+# Uninstall each one
+code --uninstall-extension <ext-id>
+```
+
+Re-running `setup-vscode-profiles.zsh` will not re-add them to the default profile, so the cleanup only needs to happen once after the initial setup.
+
+### No CLI flag to force-open with the default profile
+
+VS Code's `--profile` flag only works with **named** profiles. There is no CLI equivalent for "open with the default profile." `copen` works around this by writing the workspace association directly to VS Code's `storage.json` before opening, but this only works when VS Code is **not already running** for that workspace. If a workspace was previously opened with a named profile and VS Code is running, VS Code may reuse the last-used profile for that workspace. Use the profile picker in the VS Code status bar to switch manually in that case.
+
 ## Daily Flow
 
 ```zsh
